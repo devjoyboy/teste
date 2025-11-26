@@ -1,0 +1,6 @@
+
+{
+  "name": "Allexus School Management",
+  "description": "A comprehensive, multi-tenant SaaS platform designed for educational institutions in Brazil. Allexus helps manage students, classes, financials, and communications with role-based access for administrators, teachers, and parents.",
+  "requestFramePermissions": []
+}

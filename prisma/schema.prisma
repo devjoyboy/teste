@@ -1,0 +1,94 @@
+// prisma/schema.prisma
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  cnpj      String?
+  address   String?
+  phone     String?
+  status    String   @default("active") // active, inactive
+  createdAt DateTime @default(now())
+  
+  users     User[]
+  students  Student[]
+  teachers  Teacher[]
+  classes   Class[]
+  subjects  Subject[]
+
+  @@map("tenants")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  email     String
+  password  String
+  role      String   // Admin, Teacher, Parent, Superadmin
+  avatarUrl String?
+
+  @@unique([tenantId, email])
+  @@map("users")
+}
+
+model Student {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  cpf       String?
+  birthDate DateTime?
+  status    String   @default("ok") // ok, pending
+  classId   String?
+  class     Class?   @relation(fields: [classId], references: [id])
+
+  @@map("students")
+}
+
+model Teacher {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  email     String
+  cpf       String?
+  
+  classes   Class[]
+
+  @@map("teachers")
+}
+
+model Class {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  year      Int
+  period    String   // Manhã, Tarde
+  
+  teacherId String?
+  teacher   Teacher? @relation(fields: [teacherId], references: [id])
+  
+  students  Student[]
+
+  @@map("classes")
+}
+
+model Subject {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  
+  @@map("subjects")
+}
